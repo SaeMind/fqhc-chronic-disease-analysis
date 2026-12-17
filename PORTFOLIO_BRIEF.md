@@ -1,110 +1,40 @@
 # Portfolio Project Brief: FQHC Chronic Disease Analysis
 
-## One-Sentence Summary
-Built machine learning models to predict chronic disease prevalence and multimorbidity in Federally Qualified Health Centers using 503K+ national survey visits, identifying $11.7B in savings through evidence-based intervention programs.
+## Scope
 
----
+Research demonstration of visit-level chronic disease classification and SHAP model explanations using the CDC NAMCS Health Center dataset. Not a prospective risk-prediction validation or deployed clinical tool.
 
-## Resume Bullet (Primary)
+## Evidence-backed results
 
-**Analyzed 503K+ health center visits from CDC NAMCS (2024), built multi-label chronic disease classifiers (hypertension AUC=0.93, multimorbidity AUC=0.93), quantified racial disparities in diagnosis rates, and identified $11.7 billion national savings opportunity through diabetes intervention (ROI 3.8x), hypertension control (ROI 2.4x), and integrated mental health programs at 1,400 FQHCs**
+The committed `outputs/model_performance_summary.csv` records the following internal evaluation metrics (rounded):
 
----
+| Model | F1 | AUROC |
+|---|---:|---:|
+| Diabetes | 0.428 | 0.884 |
+| Hypertension | 0.622 | 0.928 |
+| Mental health | 0.520 | 0.853 |
+| High complexity | 0.726 | 0.835 |
+| Multimorbidity | 0.709 | 0.934 |
 
-## Resume Bullet (Alternative - Technical Focus)
+The diabetes-specific report (`outputs/diabetes_classification_report.json`) records 503,799 visits in the feature extract, a 25% held-out test split, recall 0.875 and precision 0.283. See the report for hashes, split details, and library versions. These are visit-level retrospective results and are not evidence of clinical effectiveness, generalization across health centers, or causal effects.
 
-**Developed ensemble machine learning models (Random Forest, Gradient Boosting, Logistic Regression) for chronic disease prediction using complex survey data (503K visits, 107 health centers), achieved 0.93 AUC-ROC for multimorbidity classification, and performed health equity analysis revealing 1.3-1.4x disparity ratios in chronic disease prevalence**
+## Resume-ready scope
 
----
+Built a research demonstration using CDC NAMCS Health Center visit data, comparing random forest, gradient boosting, and logistic regression classifiers and developing a local Streamlit dashboard for SHAP explanations.
 
-## Interview Talking Points
+## Limitations and next steps
 
-### "Walk me through this project"
+- The internal split is not external, prospective, or site-held-out validation.
+- SHAP subgroup attribution differences are not disease prevalence disparities; the historical unweighted exploratory subgroup plot is not a validated national disparity estimate.
+- Economic estimates have been retired; no intervention savings or ROI is claimed.
+- The repository contains a separate synthetic development pipeline; do not confuse its outputs with the NAMCS model artifacts.
+- Confirm deployment and data provenance before making any live or production claim.
+- Future evaluation should examine leakage, grouped validation, calibration, survey design, and clinically appropriate use.
 
-**Setup (30 sec):**
-"I analyzed Federally Qualified Health Centers because they serve 30 million underserved patients annually with limited resources. Using CDC's 2024 national survey data—503,000 visits from 107 health centers—I built predictive models to optimize chronic disease management and quantify intervention ROI."
+## Evidence paths
 
-**Technical Approach (60 sec):**
-"First, I engineered features from ICD-10 diagnosis codes to identify 8 chronic conditions, creating flags for diabetes, hypertension, mental health disorders, and multimorbidity. Then I built five models: Random Forest classifiers for individual conditions, Gradient Boosting for visit complexity prediction, and Logistic Regression for multimorbidity. The hypertension and multimorbidity models both achieved 0.93 AUC-ROC—strong discrimination for clinical applications."
-
-**Business Impact (30 sec):**
-"The health equity analysis revealed significant disparities—Black patients 1.3x higher hypertension rates, Hispanic patients 1.4x higher diabetes. I then modeled three national intervention programs: diabetes early intervention with 3.8x ROI, hypertension control at 2.4x ROI, and integrated mental health. Total savings potential: $11.7 billion across all 1,400 FQHCs."
-
-### "What was your biggest challenge?"
-
-**Class Imbalance:**
-"Diabetes appeared in only 10% of visits—severe class imbalance. The initial model had 0.88 AUC but only 0.13 F1 score. I tried SMOTE oversampling, but it actually hurt performance on the test set. The solution was accepting the precision-recall trade-off: the model correctly identifies high-risk patients (high precision) but misses some cases (lower recall). For a screening application, this is acceptable—we catch the highest-risk 7% with 58% precision, which still provides clinical value for targeted intervention."
-
-### "How would you deploy this?"
-
-**Three-Phase Approach:**
-1. **Retrospective Validation (3 months):** Run models on historical EHR data from participating FQHCs, validate predictions against actual outcomes, adjust decision thresholds
-2. **Pilot Implementation (6 months):** Deploy at 5-10 FQHCs with dashboard showing daily risk scores, train care coordinators on interpretation, measure impact on care coordination time
-3. **National Rollout:** API integration with major FQHC EHR systems (OCHIN, NextGen), automated flagging for high-risk patients, continuous monitoring
-
-**Key Success Metric:** 20% increase in chronic disease screening completion rates within 6 months.
-
----
-
-## Technical Deep-Dive
-
-### Why These Algorithms?
-
-**Random Forest for Chronic Disease:**
-- Handles mixed feature types (demographics + counts + categorical)
-- Robust to class imbalance with class_weight parameter
-- Built-in feature importance for clinical interpretability
-- No assumptions about feature distributions
-
-**Gradient Boosting for Complexity:**
-- Sequential error correction ideal for noisy healthcare data
-- Better calibrated probabilities than Random Forest
-- Handles non-linear relationships (age × diagnosis interactions)
-
-**Logistic Regression for Multimorbidity:**
-- Linear relationships interpretable for clinicians
-- Regularization prevents overfitting on 503K samples
-- Coefficients directly translate to odds ratios for papers
-
-### Data Quality Handling
-
-**Missing Data Strategy:**
-- Diagnosis codes: `-9` coded as missing (not NaN)
-- Demographics: 28% missing race/ethnicity (9 health centers didn't collect)
-- Solution: Created "Unknown" category, sensitivity analysis showed minimal impact on model performance
-
-**Survey Weights:**
-- Applied VISWT (visit weights) for national estimates
-- Did NOT use weights in model training (would bias toward larger health centers)
-- Used weights only for ROI calculations and prevalence estimates
-
----
-
-## Portfolio Positioning
-
-**Differentiators vs. Typical Projects:**
-1. **Real CDC data** (not Kaggle or synthetic)
-2. **Population health focus** (not individual prediction)
-3. **Health equity analysis** (addresses disparities)
-4. **ROI quantification** ($11.7B is concrete, defensible)
-5. **Survey methodology** (complex sampling, weighted estimates)
-
-**Target Roles:**
-- Clinical Data Scientist (Health Systems, ACOs)
-- Healthcare Analytics Consultant (Advisory firms)
-- Population Health Analyst (Payers, FQHCs)
-- Health Equity Researcher (Academic medical centers)
-
----
-
-## Metrics Summary
-
-| Metric | Value |
-|--------|-------|
-| **Data** | 503,799 visits, 107 health centers, 123.8M weighted |
-| **Models** | 5 classifiers (RF, GBM, LR) |
-| **Best AUC** | 0.934 (multimorbidity), 0.927 (hypertension) |
-| **Best F1** | 0.726 (high complexity) |
-| **Disparity Ratios** | 1.3-1.4x in chronic disease rates |
-| **ROI** | $11.7B savings, 1.48x overall return |
-| **Execution Time** | 12 hours (data → models → ROI) |
+- `outputs/model_performance_summary.csv`
+- `outputs/diabetes_classification_report.json`
+- `scripts/report_diabetes_classification.py`
+- `src/dashboard.py`
+- `CHANGELOG_REVIEW.md`

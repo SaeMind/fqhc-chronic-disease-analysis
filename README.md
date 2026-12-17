@@ -4,14 +4,14 @@
 [![scikit-learn](https://img.shields.io/badge/scikit--learn-1.0+-orange.svg)](https://scikit-learn.org/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-**[Live Dashboard Demo](https://fqhc-chronic-disease-analysis-2qvyjrr5iu9roxbauhmvpq.streamlit.app/) — SHAP explainability dashboard for the 5 real trained models**
+**Local research dashboard:** Streamlit + SHAP. A hosted deployment is not verified here.
 
 ## Executive Summary
 
-This project analyzes 503,799 health center visits from the CDC's 2024 National Ambulatory Medical Care Survey (NAMCS) Health Center Component to develop predictive models for chronic disease management and quantify opportunities for improving population health outcomes at Federally Qualified Health Centers (FQHCs).
+This project analyzes 503,799 health center visits from the CDC's 2024 National Ambulatory Medical Care Survey (NAMCS) Health Center Component to develop predictive models for chronic disease management and explore model discrimination and explainability at Federally Qualified Health Centers (FQHCs).
 
 **Key Findings:**
-- **Hypertension Prediction:** 0.927 AUC-ROC, 61.6% F1-score
+- **Hypertension Prediction:** 0.928 AUC-ROC, 62.2% F1-score
 - **Multimorbidity Prediction:** 0.934 AUC-ROC, 70.9% F1-score
 - **High Complexity Visits:** 0.835 AUC-ROC, 72.6% F1-score
 
@@ -24,9 +24,9 @@ Federally Qualified Health Centers serve 30 million patients annually, with 39.9
 - **High Disease Burden:** 18.4% mental health disorders, 15.4% hypertension, 10.4% diabetes
 - **Multimorbidity:** 18.6% of visits involve patients with 2+ chronic conditions
 - **Resource Constraints:** Limited funding requires efficient allocation of care coordination
-- **Health Equity:** Significant disparities in chronic disease prevalence by race/ethnicity
+- **Health Equity:** Exploratory subgroup analysis requires appropriate survey-weighted methods and independent validation
 
-This analysis demonstrates how machine learning can optimize resource allocation, identify high-risk patients, and guide evidence-based intervention programs.
+This research prototype explores visit-level classification and model explanations; it does not establish prospective patient risk, clinical utility, resource savings, or intervention effectiveness.
 
 ---
 
@@ -48,13 +48,13 @@ This analysis demonstrates how machine learning can optimize resource allocation
 
 | Model | Algorithm | F1 Score | AUC-ROC | Business Application |
 |---|---|---|---|---|
-| **Hypertension Classifier** | Random Forest | 0.616 | 0.927 | Blood pressure management programs |
-| **Mental Health Classifier** | Random Forest | 0.444 | 0.853 | Integrated behavioral health screening |
-| **Diabetes Classifier** | Random Forest | 0.126* | 0.884 | Early intervention targeting |
+| **Hypertension Classifier** | Random Forest | 0.622 | 0.928 | Blood pressure management programs |
+| **Mental Health Classifier** | Random Forest | 0.520 | 0.853 | Integrated behavioral health screening |
+| **Diabetes Classifier** | Random Forest | 0.428 | 0.884 | Early intervention targeting |
 | **High Complexity Predictor** | Gradient Boosting | 0.726 | 0.835 | Resource allocation planning |
 | **Multimorbidity Predictor** | Logistic Regression | 0.709 | 0.934 | Care coordination priority |
 
-*Low F1 due to class imbalance (10% prevalence); high AUC confirms strong discrimination capability
+Current metrics match `outputs/model_performance_summary.csv` (rounded). The diabetes report in `outputs/diabetes_classification_report.json` records recall 0.875, precision 0.283, and F1 0.428 on the specified visit-level test split. These are retrospective internal results, not clinical validation.
 
 ### Tech Stack
 
@@ -79,8 +79,7 @@ fqhc-chronic-disease-analysis/
 │   ├── 00_data_inspection.ipynb
 │   ├── 01_feature_engineering.ipynb
 │   ├── 02_exploratory_analysis.ipynb
-│   ├── 03_predictive_models.ipynb
-│   └── 04_business_impact.ipynb
+│   └── 03_predictive_models.ipynb
 ├── models/                        # Trained model artifacts (.pkl)
 ├── figures/                       # Visualizations (PNG, 300 DPI)
 ├── outputs/                       # Summary tables, reports (CSV)
@@ -95,12 +94,7 @@ fqhc-chronic-disease-analysis/
 
 ### Chronic Disease Prevalence
 
-| Condition | Visits | Prevalence | National Impact |
-|---|---|---|---|
-| Mental Health Disorders | 92,453 | 18.4% | 22.7M visits |
-| Hypertension | 77,716 | 15.4% | 19.1M visits |
-| Obesity | 63,477 | 12.6% | 15.6M visits |
-| Diabetes | 52,187 | 10.4% | 12.8M visits |
+The historical exploratory notebook describes diagnosis flags in the visit extract. National prevalence estimates require verified survey weighting and uncertainty calculations; this project does not claim them here.
 
 ### Health Equity Findings
 
@@ -139,14 +133,14 @@ jupyter notebook notebooks/
 ### Chronic Disease Prevalence
 ![Chronic Disease Prevalence](figures/01_chronic_disease_prevalence.png)
 
-### Health Equity Disparities
-![Health Equity](figures/02_health_equity_disparities.png)
+### Exploratory subgroup analysis
+The legacy subgroup plot is an unweighted description of the historical extract, not a validated national disparity estimate. No disease-rate disparity ratios are claimed.
 
 ### Model Performance (ROC Curves)
 ![ROC Curves](figures/05_roc_curves.png)
 
-### ROI Analysis
-![ROI Waterfall](figures/06_roi_waterfall.png)
+### Economic analysis status
+The earlier scenario-based economic analysis, its generated table, and its figure were retired. No savings, return-on-investment, or intervention-effect estimate is claimed. A future analysis requires validated causal and economic inputs.
 
 ---
 
@@ -201,8 +195,7 @@ Ambulatory Medical Care Survey Health Center (NAMCS HC) Component public-use dat
 
 ---
 
-**Project Status:** Complete
-**Last Updated:** March 2026
+**Project Status:** Research demonstration; external and prospective validation pending.
 
 ---
 
@@ -226,7 +219,9 @@ Dashboard pages:
 - **Equity Analysis** — SHAP disparity by race/ethnicity heatmap
 - **Population Risk** — Risk tier breakdown, subgroup analysis
 
-### Run SHAP Analysis Only
+### Run SHAP Analysis Only (synthetic development path)
+
+The example below uses the separate synthetic development pipeline, not the committed NAMCS-trained models.
 
 ```python
 from src.fqhc_model import load_or_train_model
